@@ -1,0 +1,19 @@
+% Introduce the problem, motivation, and relevant background.
+% Cite prior work using \cite{key} — entries go in references.bib.
+The GPU Texture Cache is an L1 cache servicing requests from a Texture Mapping Unit (TMU) and main memory.
+The texture cache differs from a standard L1 cache in a couple of interesting ways that make its verification difficult. 
+Firstly, the texture cache doesn't accept a standard x bit (typically 32 or 64) address from the TMU, instead, the TMU sends 
+its requests in the form of coordinates with defined MIP or quality levels. These coordinates are for texels (texture pixels) 
+which are organized into 4 texels per request and 4 requests per TMU interaction with the cache. Secondly, the cache supports
+intra-request coalescing. Texels from the same request can be coalesced together into the same main memory request upon a tag mismatch. 
+Thirdly, the cache supports out-of-order returns from main memory by holding said returns in a reorder buffer and releasing them to the
+controller in order. Finally, the texture cache is read only (this actually makes verification easier but it is worth mentioning).
+Additionally the cache has a valid ready handshake with both the TMU and main memory.
+
+\indent The aforementioned complex features are necessary to target for verification purely for ensuring correctness. Obviously though, the design
+team thoroughly tested the texture cache themselves to ensure correctness, so what is the point of doing full-blown UVM verification? 
+UVM verification is coverage driven (code and functional) ensuring the full range of abilities and logical paths are executed. It is a more 
+rigorous standard that employs constrained random testing while also promoting both scalability and reusability within the verification
+environment. Scalability is promoted because UVM test benches can be easily integrated into top level test benches (say we want a test bench
+for the entire GPU). Reusability is promoted because of the highly configurable nature of UVM test bench components which allows them to be
+used for multiple iterations of a design in a plug and play manner. This is the gap the UVM test bench bridges.
