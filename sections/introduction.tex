@@ -7,8 +7,8 @@ its requests in the form of coordinates with defined MIP or quality levels. Thes
 which are organized into 4 texels per request and 4 requests per TMU interaction with the cache. Secondly, the cache supports
 intra-request coalescing. Texels from the same request can be coalesced together into the same main memory request upon a tag mismatch. 
 Thirdly, the cache supports out-of-order returns from main memory by holding said returns in a reorder buffer and releasing them to the
-controller in order. Finally, the texture cache is read only (this actually makes verification easier but it is worth mentioning).
-Additionally the cache has a valid ready handshake with both the TMU and main memory.
+controller in order. Finally, the texture cache is read only (this actually makes verification easier, but it is worth mentioning).
+Additionally, the cache has a valid ready handshake with both the TMU and main memory.
 
 \indent The aforementioned complex features are necessary to target for verification purely for ensuring correctness. Obviously though, the design
 team thoroughly tested the texture cache themselves to ensure correctness, so what is the point of doing full-blown UVM verification? 
