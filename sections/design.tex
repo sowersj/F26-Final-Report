@@ -1,10 +1,45 @@
 % Describe your system/solution design.
 % Include figures with \begin{figure}...\end{figure} as needed.
-\lipsum[8-15] Another sample citation \cite{lamport1978, knuth1984}.
+\subsection{Active Vs Passive Agents}
+The first major design choice made for the test bench was to use 2 active agents and 1 passive agent. The first active agent emulates the TMU and how it requests data from the cache. It has a sequencer, a driver to control the timing of the stimulus and 
+the handshake, and a monitor to bundle up what the cache sees into a transaction for the predictor to use. The passive agent emulates the TMU receiving the data it requested from the cache. It only has a monitor which watched the cache's output port,
+bundles up an output transaction, and sends it to the scoreboard for comparison with the predicted output. The second active agent emulates main memory and how it handles and responds to requests from the cache. It consists only of a driver in which
+a memory model is instantiated and registered with the configuration database. Registering the memory model with the configuration database is key because it allows the predictor to be able to access that same instantiation. This means that rather
+than passing a separate transaction around my test bench components to tell the predictor what the memory model gave to the cache as data at a specific address, the predictor can just check the memory model directly. This significantly reduces 
+the complexity of the predictor because with the alternate method, the predictor would have to predict a cache miss and then upon said miss, wait for the transaction to come in and show what the memory model gave back to the cache. The predictor would
+also have to decide if there was miss coalescing because that would change how many memory transactions it expects. If it guessed wrong on the memory transactions, the test bench would be out of sync at best and freeze entirely at worst.
+
+\indent To describe the alternate option entirely, we would need an additional monitor in the memory active agent, and an additional memory passive agent with a monitor in it as well. The monitors would watch the inputs and outputs to the cache from
+main memory respectively. So not only would this alternative method significantly complicate the predictor, it would add additional overhead as it would add additional components to the test bench. That summarizes the reasoning for putting the memory
+model in the configuration database and only using 3 agents.
+
+\subsection{Sequence Hierarchy}
+The second major design decision made for the test bench was to write sequences in an object-oriented programming (OOP) manner. A base sequence was written with its complex functionality wrapped up into functions (discussed in the section 2.3) and 
+the other sequences extend off of this base sequence, use the same functions the base sequence defines, and overwrite functions when necessary. The alternative option to this was to copy the same function into each sequence and change it when 
+necessary to accommodate for the needs of that specific sequence. This was decided against because any correctness issue in the function would result in having to make the same fix in many different places instead of just one. In the current implementation,
+the base sequence has the initial version of the coordinate calculation function (discussed in section 2.3) and all sequences are children or grandchildren of this base sequence. Only functions that override the base sequence will have to be changed
+in addition to the base sequence if there is a correctness error in the coordinate calculation function that is being overwritten. 
+\subsection{Coordinate Abstraction}
+The third and final major design decision made for the test bench was to abstract the coordinate peculiarity away from the test bench author. This comes from 2 functions, the coordinate calculation function in the base sequence (overwritten in 
+other sequences) and the address calculation function in the predictor. Recall, the TMU makes its texel requests in coordinates with an attached quality level, not a standard 32b address. The cache then has to compute the desired 32b address from
+the coordinate and quality level for each texel. The coordinate calculation function was implemented in the base sequence to avoid this complexity. This way, the sequence writer only has to randomize and constrain the 32b address and the quality level 
+when picking what to write. In the predictor, there is a sister function which takes the coordinate and quality level information and outputs a 32b address which corresponds to the location of the data in main memory. As shown in figure 1,
+this effectively encapsulates coordinate handling making it much easier to interact with the test bench (barring an error in the aforementioned functions) for someone adding additional sequences and predictive support for the behavior the 
+sequences are exercising. The reasoning behind this was that we are more familiar with caches interacting with actual addresses so why not setup architecture so that we can interact with the cache in that manner. 
+
+\indent The alternative option here was to constrain and randomize the x and y coordinates of each texel. This is actually slightly less complex for simple sequences but as soon as a more complex sequence is necessary (e.g. a sequence targeting 
+bank conflicts) handling addresses in the texel coordinate form is much more complicated. The address calculation in the predictor would have been necessary regardless because the predictor needs to interact with the memory model in the same way that
+the cache does -- with a 32b address. The main reason this abstraction was chosen was because of the burden it removes from the sequence writer.
+
 \begin{figure}
     \centering
-    \includegraphics[width=0.5\linewidth]{figures/mallard.jpg}
-    \caption{Mr. Duck}
-    \label{fig:placeholder}
+    \includegraphics[width=0.5\textwidth]{figures/coordinate_abstraction.png}
+    \caption{Coordinate to Address Abstraction}
 \end{figure}
-\lipsum[16-19] See \cref{fig:placeholder}.
+
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{figures/mallard.jpg}
+%     \caption{Mr. Duck}
+%     \label{fig:placeholder}
+% \end{figure}
