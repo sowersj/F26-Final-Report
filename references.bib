@@ -1,37 +1,45 @@
 % Add BibTeX entries here. Example:
-
-@article{knuth1984,
-  author  = {Knuth, Donald E.},
-  title   = {Literate Programming},
-  journal = {The Computer Journal},
-  volume  = {27},
-  number  = {2},
-  pages   = {97--111},
-  year    = {1984},
+@standard{ieee1800_2_2020,
+  title        = {{IEEE} Standard for Universal Verification
+                  Methodology Language Reference Manual},
+  organization = {IEEE},
+  number       = {1800.2-2020},
+  year         = {2020},
+  doi          = {10.1109/IEEESTD.2020.9195920},
+  note         = {Industry standard manual for UVM. Cited as reference in constructing UVM compliant verification environment.}
 }
 
-@inproceedings{lamport1978,
-  author    = {Lamport, Leslie},
-  title     = {Time, Clocks, and the Ordering of Events in a Distributed System},
-  booktitle = {Communications of the ACM},
-  volume    = {21},
-  number    = {7},
-  pages     = {558--565},
-  year      = {1978},
+@techreport{cache_design,
+  author      = {Bothra, Taviish},
+  title       = {Design of a Texture Cache for the Cardinal GPU},
+  institution = {Purdue University},
+  year        = {2026},
+  note        = {Unpublished technical report. Cited as RTL spec.}
 }
 
-@book{turing1950,
-  author    = {Turing, Alan M.},
-  title     = {Computing Machinery and Intelligence},
-  publisher = {Mind},
-  volume    = {59},
-  pages     = {433--460},
-  year      = {1950},
+@techreport{yang2026lockupfree,
+  author      = {S. Yang and D. Patel and J. Sowers},
+  title       = {UVM Verification of a Lockup-Free Cache},
+  institution = {Purdue University},
+  year        = {2026},
+  note        = {Unpublished technical report. Cited as baseline environment this work extends and alters.}
 }
 
-@misc{placeholder2024,
-  author = {Smith, Jane and Gaming, John},
-  title  = {A Survey of Placeholder References},
-  year   = {2024},
-  note   = {Unpublished manuscript},
+@manual{questa_cmdref,
+  organization = {Siemens EDA},
+  title        = {Questa {SIM} Command Reference Manual},
+  year         = {2023},
+  address      = {Wilsonville, OR},
+  note         = {Cited for the "vcover merge" command and the
+                  definitions of the code coverage metrics reported in
+                  Figure 5.}
+}
+
+@unpublished{bothra_notes,
+  author = {T. Bothra},
+  title  = {Texture Cache Block Diagram and Design Notes},
+  note   = {Senior design notes, Purdue University, 2026.
+            Unpublished. Cited as the source of the cache block
+            diagram in Figure 1.},
+  year   = {2026}
 }

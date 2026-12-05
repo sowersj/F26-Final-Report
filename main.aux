@@ -2,27 +2,59 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{yang2026lockupfree}
+\citation{cache_design}
+\citation{cache_design}
+\citation{cache_design}
+\citation{cache_design}
+\citation{cache_design}
+\citation{cache_design}
+\citation{cache_design}
+\citation{ieee1800_2_2020}
+\citation{ieee1800_2_2020}
+\citation{yang2026lockupfree}
+\citation{bothra_notes}
+\citation{bothra_notes}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction and Background}{1}{section.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Design}{1}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Verification Strategy Choices}{1}{section.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Active Vs Passive Agents}{1}{subsection.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Texture cache block level diagram from Taviish Bothra's SoCET senior design notes \cite  {bothra_notes}. In orange is the hit path, in violet is the miss path. Miss coalescing actually happens before a miss is even detected in the tag match. Upon a miss, the address is queued in a request FIFO and upon servicing the request the data outputted by main memory enters a reorder buffer which holds the data until a sequential order is achieved, and the data is released to the controller. This supports main memory servicing multiple requests at a time with no guarantee of order the requests are returned in.}}{2}{figure.caption.2}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:cache_design}{{1}{2}{Texture cache block level diagram from Taviish Bothra's SoCET senior design notes \cite {bothra_notes}. In orange is the hit path, in violet is the miss path. Miss coalescing actually happens before a miss is even detected in the tag match. Upon a miss, the address is queued in a request FIFO and upon servicing the request the data outputted by main memory enters a reorder buffer which holds the data until a sequential order is achieved, and the data is released to the controller. This supports main memory servicing multiple requests at a time with no guarantee of order the requests are returned in}{figure.caption.2}{}}
+\newlabel{fig:cache_design@cref}{{[figure][1][]1}{[1][1][]2}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Sequence Hierarchy}{2}{subsection.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Coordinate Abstraction}{2}{subsection.2.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Coordinate to Address Abstraction}}{2}{figure.caption.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Micro-architecture}{2}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Drivers and Memory Model}{2}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Monitors}{3}{subsection.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Predictor and Scoreboard}{3}{subsection.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Interface and Transaction}{3}{subsection.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Top Level Integration}{3}{subsection.3.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces The coordinate to address abstraction diagram shows how the two sister functions -- coordinate calculation and address calculation mask the complexity of randomizing and directly handling the texel coordinates from the sequence writer. The sequence writer only has be concerned with the internal 32-bit address calculated and used by the cache.}}{3}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:coordinate_abstraction}{{2}{3}{The coordinate to address abstraction diagram shows how the two sister functions -- coordinate calculation and address calculation mask the complexity of randomizing and directly handling the texel coordinates from the sequence writer. The sequence writer only has be concerned with the internal 32-bit address calculated and used by the cache}{figure.caption.3}{}}
+\newlabel{fig:coordinate_abstraction@cref}{{[figure][2][]2}{[1][2][]3}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Coordinate Abstraction}{3}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Test bench Architecture}{3}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Drivers and Memory Model}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Monitors}{4}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Predictor and Scoreboard}{4}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Interface and Transaction}{4}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Top Level Integration}{4}{subsection.3.5}\protected@file@percent }
+\citation{questa_cmdref}
+\citation{questa_cmdref}
+\citation{questa_cmdref}
+\citation{questa_cmdref}
+\citation{questa_cmdref}
+\citation{questa_cmdref}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Three-agent test bench architecture showing how the memory model is accessible outside the main memory agent via the configuration database. The flow of stimulus can be seen in the arrows starting in the TMU active agent sequencer; all stimulus the cache sees must go through the test bench's top level interface. This way any component that has a virtual handle to the top level interface (all monitors and drivers) can drive, or observe stimulus sent to and received from the cache.}}{5}{figure.caption.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Verification Metrics}{5}{section.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Blue cells are section headers, green cells mean the test plan item passes output data checking, and unhighlighted cells either don't have a sequence yet or they don't pass output data checking. 5/9 test plan items pass output data checking. Uncovered items are flush behavior, bank conflicts, OoO responses, and miss coalescing. Each test plan item that passes output data checking has exactly 1 sequence written that targets said item. This is the plan for the 4 test plan items that do not have any sequences written for them or do not pass output data checking.}}{5}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:test_plan}{{4}{5}{Blue cells are section headers, green cells mean the test plan item passes output data checking, and unhighlighted cells either don't have a sequence yet or they don't pass output data checking. 5/9 test plan items pass output data checking. Uncovered items are flush behavior, bank conflicts, OoO responses, and miss coalescing. Each test plan item that passes output data checking has exactly 1 sequence written that targets said item. This is the plan for the 4 test plan items that do not have any sequences written for them or do not pass output data checking}{figure.caption.5}{}}
+\newlabel{fig:test_plan@cref}{{[figure][4][]4}{[1][5][]5}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion of Results}{5}{section.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces The strongest meaningful code coverage metric presented is toggle coverage at 79\%. Toggle coverage pertains to each bit in the cache flipping from 1 to 0 and from 0 to 1. Assertions at 100\% isn't very meaningful because there are currently only 2 assertions in the test bench. The weakest code coverage statistics are branch coverage at 57\% and conditional coverage at 54\%. Branch coverage pertains to executing both sides of a branch; see the questa manual\cite  {questa_cmdref}. Conditional coverage pertains to every conditional expression within a full conditional statement that controls branching being evaluated \cite  {questa_cmdref}. Data was obtained by running the 5 sequences on 5 different seeds at a minimum of 100 transactions each (most had 200 transactions, some had 600 transactions). None of the 25 runs had any mismatches. The coverage databases from the 25 sequence runs were merged together using the vcover tool \cite  {questa_cmdref}. As OoO memory responses are not supported by the memory model yet, we hypothesize that most of the missing coverage is from the reorder buffer not being properly exercised.}}{6}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:code_coverage}{{5}{6}{The strongest meaningful code coverage metric presented is toggle coverage at 79\%. Toggle coverage pertains to each bit in the cache flipping from 1 to 0 and from 0 to 1. Assertions at 100\% isn't very meaningful because there are currently only 2 assertions in the test bench. The weakest code coverage statistics are branch coverage at 57\% and conditional coverage at 54\%. Branch coverage pertains to executing both sides of a branch; see the questa manual\cite {questa_cmdref}. Conditional coverage pertains to every conditional expression within a full conditional statement that controls branching being evaluated \cite {questa_cmdref}. Data was obtained by running the 5 sequences on 5 different seeds at a minimum of 100 transactions each (most had 200 transactions, some had 600 transactions). None of the 25 runs had any mismatches. The coverage databases from the 25 sequence runs were merged together using the vcover tool \cite {questa_cmdref}. As OoO memory responses are not supported by the memory model yet, we hypothesize that most of the missing coverage is from the reorder buffer not being properly exercised}{figure.caption.6}{}}
+\newlabel{fig:code_coverage@cref}{{[figure][5][]5}{[1][5][]6}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations and Future Work}{6}{section.6}\protected@file@percent }
 \bibstyle{IEEEtran}
 \bibdata{references}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces TB Architecture}}{4}{figure.caption.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{4}{section.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Test Plan}}{4}{figure.caption.4}\protected@file@percent }
-\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:test_plan}{{3}{4}{Test Plan}{figure.caption.4}{}}
-\newlabel{fig:test_plan@cref}{{[figure][3][]3}{[1][4][]4}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion of Results}{4}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations}{4}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{4}{section.7}\protected@file@percent }
-\gdef \@abspage@last{5}
+\bibcite{yang2026lockupfree}{1}
+\bibcite{cache_design}{2}
+\bibcite{ieee1800_2_2020}{3}
+\bibcite{bothra_notes}{4}
+\bibcite{questa_cmdref}{5}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{7}{section.7}\protected@file@percent }
+\gdef \@abspage@last{8}

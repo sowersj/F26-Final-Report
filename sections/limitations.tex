@@ -1,0 +1,21 @@
+% limitations and future work go here
+The largest limitation the test bench currently has is that the predictor only makes a prediction on what data the cache outputs. There is no prediction made regarding 
+whether each texel request is a hit or not. When observing the waveforms, we can see that the cache is registering hits when we expect it to, but this is not a valid method of verifying that hits occur when expected. 
+The decision not to predict hits and misses was made to simplify the work necessary this semester to provide a better foundation for next semester. Because of this simplification, we were 
+able to finalize the sequence hierarchy and write meaningful sequences that will be in use for the duration of the project. 
+The other limitations of the current test bench are mainly items on the test plan that have not yet been targeted in a sequence. These include accessing data with bank conflicts,
+the functionality of the reorder buffer, miss coalescing, and asynchronous reset behavior (includes flush behavior as asynchronous reset is synonymous with flush as far as functionality goes for this cache).
+Testing the reorder buffer functionality requires implementing out of order responses in the memory model. Testing miss coalescing requires a random sequence with addresses constrained to coalesce any of the 4 texels
+within the same request. Additionally, the test bench does not currently have functional coverage. This is a significant limitation as the UVM process is typically coverage (both functional and code)
+driven. Naturally another limitation is the 27\% of code that is left uncovered. This will increase with every item checked off of the test plan and upon the creation of sequences to close functional 
+coverage. Closing code coverage is the final step of the process and directed sequences will be written for that if necessary. 
+Another limitation is that the current RTL being tested is not the final RTL. Because the design team was still
+editing and optimizing the cache, we branched off of the first usable version of RTL so that we could start verifying. The updated version of RTL has different I/O (the metadata was removed along
+with changing the MIP calculation slightly) but the functionality of the cache remains the same. Finally, the memory side request and return handshakes do not currently have assertions verifying them.
+
+\indent With that said, the first order of business for the future of the project is to port the current test bench to the updated RTL. Once all the sequences currently written are working on the new RTL, 
+a monitor should be added to the active memory agent and updates to the predictor and scoreboard should be made so that the test bench is predicting hits and misses and comparing expected hit and misses
+to actual hits and misses. After that work is done and the current sequences pass the test bench with the updated requirements, 
+functional coverage should be written so that a coverage driven approach to verifying the cache can be taken. After that, the memory model should be updated to support out of order responses in order 
+to test the cache's reorder buffer. Sequences should then be written targeting the other outstanding items on the test plan. Finally, sequences (constrained random or directed it doesn't matter)
+should be written to close functional coverage and code coverage by achieving 100\% coverage for both.

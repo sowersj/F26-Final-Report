@@ -1,1 +1,15 @@
 % discuss results here
+Before discussing the results presented in the section above, we would like to note that we did not receive usable RTL to test until the start of November. Up to November, we 
+didn't know beyond a vague idea what the top level I/O would look like for the cache. Much of the work we did before November had to be altered when we did finally receive 
+usable RTL. We were initially told we would receive usable RTL in late September or early October at the latest. Because of this unexpected delay, we focused on writing sequences for items on the test plan instead of writing
+functional coverage or implementing hit tracking in the test bench. 
+
+\indent Meaningful results were still produced. For the 5/9 items on the test plan that we covered, we successfully verified that the cache outputs the correct data for those 5 items on the test plan.
+Additionally, the sequences corresponding to the 5 items on the test plan produced 73\% total code coverage (from a starting point of 0\%). 
+Looking at the breakdown, 100\% of assertions are evaluated (there are 2 assertions checking the TMU handshakes), 57\% of all  branches are taken, 54\% of all conditions are exercised, 68\% of all expressions are exercised, 
+78\% of all code statements are hit, 
+and 79\% of all bits are toggled. When  considering the fact that we didn't uncover any bugs in the RTL, we hypothesize that there is 1 main factor at play. This factor is which items on the test plan we specifically tested. One will notice
+only one of our tests actually targets an edge case (where the cache is most likely to have issues). Our implemented sequences largely target major functions of the cache across a very wide range of inputs. We avoided most of the 
+edge cases this semester in an effort to get as much of the easier items out of the way as possible. Seeing as the design team did its own testing (mainly directed testing and benchmarks), it stands to reason that they 
+would have directed tests that ensure functionality of their major features across a much smaller range of inputs.
+When functional coverage is implemented next semester, and sequences are made to target closure of that coverage, we are much more likely to uncover RTL bugs in the cache. 

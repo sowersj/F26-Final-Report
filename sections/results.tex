@@ -1,11 +1,32 @@
 % show results here
+Verification metrics that will be discussed include the test plan and code coverage.
+In figure 4, blue is a section header for the test plan, green means the cache passes the sequence targeting this item on the
+test plan when checking the data outputted by the cache, and cells that aren't highlighted either don't have sequences targeting the specific test plan item, or the sequence
+that is targeting the specific test plan item doesn't have 100\% matches. As can be seen in the figure, 5/9 items on the test plan are covered for checking cache data output.
+In figure 5, a regression was run for all 5 sequences at 5 different seeds. The coverage databases for each of these 5 runs were combined using the vcover merge tool
+to give total code coverage and the additional code coverage statistics that are all parts of total code coverage. No RTL bugs 
+have been caught by this test bench yet. There is currently no functional coverage implemented at the advice of the GTA involved in this project.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.5\textwidth]{figures/test_plan.png}
-    \caption{Test Plan}
+    \caption{Blue cells are section headers, green cells mean the test plan item passes output data checking, and unhighlighted cells either don't have a sequence yet or they don't pass output data checking.
+    5/9 test plan items pass output data checking. Uncovered items are flush behavior, bank conflicts, OoO responses, and miss coalescing. Each test plan item that passes output data checking has exactly 1 sequence 
+    written that targets said item. This is the plan for the 4 test plan items that do not have any sequences written for them or do not pass output data checking.}
     \label{fig:test_plan}
 \end{figure}
 
-In figure 3, blue is a section header for the test plan, green means the cache passes all sequences targeting this item on the
-test plan, and cells that aren't highlighted either don't have sequences targeting the specific test plan item, or the sequences
-that are targeting the specific test plan item don't have 100\% matches. As can be seen in the figure, test 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/code_coverage.png}
+    \caption{The strongest meaningful code coverage metric presented is toggle coverage at 79\%. Toggle coverage pertains to each bit in the cache flipping from 1 to 0 and from 0 to 1.
+    Assertions at 100\% isn't very meaningful because there are currently only 2 assertions in the test bench. The weakest code coverage statistics are branch coverage at 57\% and conditional coverage at 54\%. 
+    Branch coverage pertains to executing both sides of a branch; see the questa manual\cite{questa_cmdref}. Conditional coverage pertains to every conditional expression within a full conditional statement that controls branching 
+    being evaluated \cite{questa_cmdref}. 
+    Data was obtained by running 
+    the 5 sequences on 5 different seeds at a minimum of 100 transactions each (most had 200 transactions, some had 600 transactions). None of the 25 runs had any mismatches. The coverage databases from the 25 sequence runs 
+    were merged together using the vcover tool \cite{questa_cmdref}. As OoO memory responses are not supported by the memory model yet, we hypothesize that most of the missing coverage is from the reorder buffer not being 
+    properly exercised.}
+    \label{fig:code_coverage}
+\end{figure}
+

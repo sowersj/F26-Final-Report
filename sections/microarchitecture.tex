@@ -1,16 +1,16 @@
 % Present experiments, metrics, and results.
 % Use tables (\begin{table}...\end{table}) and figures where appropriate.
 \subsection{Drivers and Memory Model}
-There are 2 drivers present in the test bench, 1 in the TMU active agent and another in the memory active agent. We'll start with the TMU driver since it is simpler. The TMU driver is split into 2 threads,
+There are 2 drivers present in the test bench, 1 in the TMU active agent and another in the memory active agent. The TMU driver is split into 2 threads,
 1 for pulling transactions from the sequence and sending them to the cache with the proper timing and another for handling the ready valid handshake on the output side of the TMU port. Since the sequence already
 handles the coordinate calculation and none of the other fields need calculation, all the TMU driver has to do is use the input ready valid handshake correctly and set the input fields to what the sequence transaction dictates.
-Keeping the coordinate calculation in the sequences clearly helps simplify the TMU driver.
+Keeping the coordinate calculation in the sequences simplifies the TMU driver.
 
 \indent The memory active agent driver is more complicated. It is purely reactive to stimulus the cache sends it as it has to wait for the cache to request data from main memory. Upon a cache request to main memory (using 
 the same valid ready handshake the other ports use) the memory driver reads data from the memory model via a read function, waits a configurable number of cycles, and then uses another ready valid handshake to send the information
 back to the cache. The read function in the memory model returns data at the requested address if it exists. If the data doesn't exist, the memory model randomizes some data, puts that in the correct spot in the unpacked array, and returns
 the data. This same read function is what is called in the predictor. No matter where it is called first for the data it is requesting, driver or predictor, the memory model will return the same data. It leverages the fact that the cache is 
-read only to reduce complexity substantially.
+read only to reduce complexity.
 
 \subsection{Monitors}
 There are 2 monitors present in the test bench -- 1 in the TMU active agent and another in the TMU passive agent. These monitors watch the input and output to the TMU respectively. Their mechanisms are very similar as well. Both watch the
@@ -18,16 +18,17 @@ ready valid handshake. When both ready and valid are high at the same time, the 
 
 \subsection{Predictor and Scoreboard}
 There is some important UVM background information that is necessary before we discuss the predictor and the scoreboard. A key part of UVM is the ability to send transactions between test bench components. To do this, 
-UVM uses what's called analysis ports. Analysis ports are effectively mailboxes for transactions. A component bundles up a transaction, and puts it in its analysis port to be sent to another UVM component. Connecting analysis ports
-together is done in the environment file and analysis ports are typically configured to be one way -- either a receiver (analysis export) or a sender (analysis port). The naming convention for these is counterintuitive. 
+UVM uses what's called analysis ports. Analysis ports broadcast data to one or more subscribers. A component bundles up a transaction, and puts it in its analysis port to be broadcasted. Connecting analysis ports
+to subscribers is done in the environment file. An analysis port is a broadcaster, and an analysis export is an endpoint on a subscriber. The naming convention is counter-intuitive.
 
 \indent The predictor is fairly standard and partially described in section 2.3. In the build phase, the predictor uses a configuration database "get" call to access the instantiation of the memory model in the memory driver. Beyond that the 
 write function has 2 helper functions -- "get\_mip\_base\_addr" and "addr\_calc". The first helper function takes in the base address of the TMU request and the MIP level (quality level of the request) and calculates the base address for
 the quality level. This is necessary because the different texel qualities are stored continuously in memory. The second function models the address calculation in the cache. It takes in the base address, MIP level, and the texel
-coordinates x and y and outputs a 32b address and a 128b address. The 32b address is the location of the data for the specific pixel, the 128b address is for actually requesting the cache line from main memory as 128b is the granularity
-of a cache line -- the smallest granularity data can be requested from main memory at. Beyond these 2 functions is the write function that gets called whenever the TMU active monitor calls the write function of the analysis port the predictor
-and TMU active monitor are linked to. This write function uses both the aforementioned functions to obtain the address of the cache line that data is being pulled from. It then calls the memory model's read function to obtain the actual cache
-line. It indexes said line based on the MIP level and obtains the data for the texel. It does this for each texel in the TMU request (4 for nearest filtering mode, 16 for bilinear and trilinear filtering modes) and then uses the 
+coordinates x and y and outputs a 32b address. The 32b address is the location of the data for the specific pixel, the top 25 bits of the address are used for requesting the cache line from main memory. 
+Here, the address calculation of the cache is being independently checked by the predictor. An error in the memory model, however, would cause the same error
+to the cache as it would the predictor. Beyond these 2 functions is the write function that gets called whenever the TMU active monitor calls the write function of the analysis port the predictor
+and TMU active monitor are linked to. This write function uses both of the aforementioned functions to obtain the address of the cache line that data is being pulled from. It then calls the memory model's read function to obtain the actual cache
+line. It indexes said line based on the MIP level and obtains the data for the texel. It does this for each texel in the the 4 TMU requests per interaction (4 texels per request, 4 TMU requests per cache interaction) and then uses the 
 analysis port connecting the predictor to the scoreboard to send the prediction to the scoreboard.
 
 \indent The scoreboard is simple. It has 2 transaction level modeling analysis first in first out queues (TLM analysis FIFOs) connected to 2 separate analysis ports. The expected TLM analysis FIFO has its analysis export connected to the
@@ -37,8 +38,8 @@ error statement is outputted to the terminal. If the transactions do match exact
 FIFO, and items left in the actual TLM analysis FIFO. This information not only tells us if there is a bug, but outputting the outstanding transactions left in the FIFOs assists in debugging as well.
 
 \subsection{Interface and Transaction}
-The interface simply instantiates the cache's proprietary interfaces and provides handles for them. The interface additionally has assertions that verify the handshakes the cache uses to interact with the TMU and main memory. 
-There are 2 handshakes for the TMU and 2 for main memory, a request handshake and a response handshake for both.
+The interface simply instantiates the cache's proprietary interfaces and provides handles for them. The interface additionally has assertions that verify the handshakes the cache uses to interact with the TMU. 
+There are 2 handshakes for the TMU, a request handshake and a response handshake and both have an assertion.
 
 \indent There is a single transaction class used in the test bench. It includes values for both the request the TMU makes of the cache and the response the cache gives to the TMU. Since these are abstracted into structs by the 
 cache package, we felt there was no need to create separate transactions for the TMU request and the response the cache gives to the TMU. None of the test bench components use all the fields of the transaction class, they simply
@@ -47,16 +48,18 @@ ignore the fields they don't use.
 \begin{figure}
     \centering
     \includegraphics[width=0.5\textwidth]{figures/TB_architecture.png}
-    \caption{TB Architecture}
+    \caption{Three-agent test bench architecture showing how the memory model is accessible outside the main memory agent via the configuration database. The flow of stimulus can be seen in the arrows starting in the TMU active
+    agent sequencer; all stimulus the cache sees must go through the test bench's top level interface. This way any component that has a virtual handle to the top level interface (all monitors and drivers)
+     can drive, or observe stimulus sent to and received from the cache.}
 \end{figure}
 
 \subsection{Top Level Integration}
-The top level integration can be seen in figure 2. The test bench top level file tb\_top instantiates the test being run, the device under test (the cache), and the interface that all I/O to the cache flows through. The test then
+The top level integration can be seen in figure 3. The test bench top level file tb\_top instantiates the test being run, the device under test (the cache), and the interface that all I/O to the cache flows through. The test then
 instantiates the verification environment, instantiates the sequence being run, and places said sequence in the proper sequencer. The environment is what connects the analysis ports and exports describes in section 3.3. Note, the 
 interface that all cache I/O flows through has virtual handles in each of the monitors and drivers. This allows the monitors and drivers to be able to drive signals to the cache and observe the signals being driven and the cache's
 outputs respectively. 
 
-\indent Following the arrows in figure 2 give us a clear view of the flow of data in the test bench. The TMU active driver gets transactions from the TMU active sequencer, it handles the specific timing and handshake with the cache and 
+\indent Following the arrows in figure 3 give us a clear view of the flow of data in the test bench. The TMU active driver gets transactions from the TMU active sequencer, it handles the specific timing and handshake with the cache and 
 sends the stimulus for each transaction to the cache through the interface. The TMU active monitor watches this interface and upon seeing request valid and request ready high at the same time (signifying a valid cache request) it packages 
 up the request information in another transaction and sends that to the predictor. The predictor makes a prediction, puts that prediction in another transaction, and sends that to the scoreboard by using its analysis port. When the cache
 finally puts the requested data on its output port, the TMU active driver handles the handshake and the TMU passive monitor bundles up the output into a transaction and sends it to the scoreboard via another analysis port. This is done

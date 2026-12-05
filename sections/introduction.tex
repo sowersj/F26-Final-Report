@@ -1,19 +1,33 @@
 % Introduce the problem, motivation, and relevant background.
 % Cite prior work using \cite{key} — entries go in references.bib.
-The GPU Texture Cache is an L1 cache servicing requests from a Texture Mapping Unit (TMU) and main memory.
+The GPU Texture Cache, whose block level diagram can be seen in figure 1, is an L1 cache servicing requests from a Texture Mapping Unit (TMU) and main memory whose design is outlined in the cited paper.\cite{cache_design}.
 The texture cache differs from a standard L1 cache in a couple of interesting ways that make its verification difficult. 
-Firstly, the texture cache doesn't accept a standard x bit (typically 32 or 64) address from the TMU, instead, the TMU sends 
-its requests in the form of coordinates with defined MIP or quality levels. These coordinates are for texels (texture pixels) 
-which are organized into 4 texels per request and 4 requests per TMU interaction with the cache. Secondly, the cache supports
-intra-request coalescing. Texels from the same request can be coalesced together into the same main memory request upon a tag mismatch. 
-Thirdly, the cache supports out-of-order returns from main memory by holding said returns in a reorder buffer and releasing them to the
-controller in order. Finally, the texture cache is read only (this actually makes verification easier, but it is worth mentioning).
-Additionally, the cache has a valid ready handshake with both the TMU and main memory.
+Firstly, the texture cache doesn't accept a standard 32 or 64-bit address from the TMU, instead, the TMU sends 
+its requests in the form of coordinates with defined MIP or quality levels \cite{cache_design}. These coordinates are for texels (texture pixels) 
+which are organized into 4 texels per request and 4 requests per TMU interaction with the cache for a total of 16 texels \cite{cache_design}. Secondly, the cache supports
+intra-request coalescing. Texels from the same request can be coalesced together into the same main memory request upon a tag mismatch \cite{cache_design}. 
+Thirdly, the cache supports out-of-order (OoO) returns from main memory by holding said returns in a reorder buffer and releasing them to the
+controller in order \cite{cache_design}. Finally, the texture cache is read only, as the TMU doesn't alter the data it receives from the cache \cite{cache_design}.
+Additionally, the cache has a valid ready handshake with both the TMU request and return and the main memory request and return \cite{cache_design}.
 
-\indent The aforementioned complex features are necessary to target for verification purely for ensuring correctness. Obviously though, the design
-team thoroughly tested the texture cache themselves to ensure correctness, so what is the point of doing full-blown UVM verification? 
+\indent The aforementioned complex features are necessary to target for verification purely for ensuring correctness. The design
+team tested the texture cache themselves to ensure correctness, but they didn't employ a coverage driven methodology.
 UVM verification is coverage driven (code and functional) ensuring the full range of abilities and logical paths are executed. It is a more 
 rigorous standard that employs constrained random testing while also promoting both scalability and reusability within the verification
-environment. Scalability is promoted because UVM test benches can be easily integrated into top level test benches (say we want a test bench
+environment. Scalability is promoted because UVM test benches can be easily integrated into top level test benches as seen in the UVM manual \cite{ieee1800_2_2020} (say we want a test bench
 for the entire GPU). Reusability is promoted because of the highly configurable nature of UVM test bench components which allows them to be
-used for multiple iterations of a design in a plug and play manner. This is the gap the UVM test bench bridges.
+used for multiple iterations of a design in a plug and play manner \cite{ieee1800_2_2020}. This is the gap the UVM test bench bridges.
+
+\indent In terms of prior work, there was a previous verification project on a lockup-free cache that was available to us \cite{yang2026lockupfree}. From this project,
+ideas about test bench architecture -- splitting agents between a processor port and a memory port and making the memory model a separately defined class were taken. 
+As the I/O for the texture cache was substantially different from the I/O for the lockup-free cache, directly reusing test bench components wasn't feasible.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/cache_design.png}
+    \caption{Texture cache block level diagram from Taviish Bothra's SoCET senior design notes \cite{bothra_notes}. In orange is the hit path, in violet is the miss path. 
+    Miss coalescing actually happens before a miss is even detected in the tag match. Upon a miss, the address is queued in a request FIFO and upon servicing the request the data outputted by main memory 
+    enters a reorder buffer which holds the data until a sequential order is achieved, and the data is released to the controller. This supports main memory servicing multiple requests at a time with no guarantee of order the 
+    requests are returned in.}
+    \label{fig:cache_design}
+\end{figure*}
